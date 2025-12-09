@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SELAMAT ULANG TAHUN CINTAKU</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #00BFFF 0%, #0099FF 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .intro-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #0099FF;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        p {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .surprise-btn {
+            background: linear-gradient(135deg, #00BFFF 0%, #0099FF 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+        }
+
+        .surprise-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .surprise-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Pop-up Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+            pointer-events: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal.show {
+            display: flex;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 600px;
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.5) rotate(-10deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .modal-content h2 {
+            font-size: 3em;
+            color: #0099FF;
+            margin-bottom: 20px;
+            animation: textPulse 0.6s ease-in-out;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .modal-content p {
+            font-size: 1.5em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .birthday-message {
+            font-size: 1.3em;
+            color: #0077CC;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        .close-btn {
+            background: #00BFFF;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #0099FF;
+            transform: scale(1.05);
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #00BFFF;
+            z-index: 101;
+            pointer-events: none;
+        }
+
+        .confetti.red { background-color: #ff6b6b; }
+        .confetti.yellow { background-color: #ffd93d; }
+        .confetti.green { background-color: #6bcf7f; }
+        .confetti.blue { background-color: #00BFFF; }
+        .confetti.pink { background-color: #ff69b4; }
+        .confetti.orange { background-color: #ff8c42; }
+
+        /* Canvas for animation */
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 50;
+        }
+
+        .balloons {
+            position: fixed;
+            --size: 60px;
+            width: calc(var(--size));
+            height: calc(var(--size) + 70px); /* room for string */
+            z-index: 30;
+            display: block;
+            pointer-events: none;
+        }
+
+        /* Heart rendered with inline SVG for smooth rounded shape */
+        .balloons svg.heart {
+            width: var(--size);
+            height: var(--size);
+            display: block;
+            fill: currentColor;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.18));
+            transform-origin: 50% 50%;
+        }
+
+        /* String/tali balon (real element inside balloon div) */
+        .balloons .string {
+            position: absolute;
+            left: 50%;
+            top: calc(var(--size));
+            width: 2px;
+            height: 70px;
+            background: linear-gradient(to bottom, rgba(255,192,203,0.95), rgba(255,192,203,0.25));
+            transform: translateX(-50%);
+            border-radius: 2px;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-60px); }
+        }
+
+        /* size variants */
+        .balloon-large { --size: 110px; animation: float 6s ease-in-out infinite; }
+        .balloon-medium { --size: 70px; animation: float 5s ease-in-out infinite; }
+        .balloon-small { --size: 44px; animation: float 4.2s ease-in-out infinite; }
+
+        /* color (all pink) */
+        .balloon-pink { color: #ff69b4; }
+
+        /* Birthday wishes */
+        .wishes {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            font-style: italic;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <!-- Balon dekoratif berbentuk hati merah muda (SVG, ukuran variatif) -->
+    <div class="balloons balloon-large balloon-pink" style="left:5%; top:18%; animation-delay:0s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-medium balloon-pink" style="right:6%; top:22%; animation-delay:0.5s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-small balloon-pink" style="left:10%; top:60%; animation-delay:1s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-medium balloon-pink" style="right:18%; top:40%; animation-delay:1.3s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-medium balloon-pink" style="left:15%; bottom:8%; animation-delay:0.4s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-large balloon-pink" style="right:20%; bottom:28%; animation-delay:0.9s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-small balloon-pink" style="left:25%; top:25%; animation-delay:1.2s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-medium balloon-pink" style="right:30%; top:70%; animation-delay:1.8s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-small balloon-pink" style="left:40%; bottom:6%; animation-delay:0.2s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+    <div class="balloons balloon-medium balloon-pink" style="right:8%; bottom:50%; animation-delay:1.1s;">
+        <svg class="heart" viewBox="0 0 32 29" aria-hidden="true"><path d="M23.6 0c-2.7 0-5 1.2-6.6 3.1C14.4 1.2 12.1 0 9.4 0 4.2 0 0 4.2 0 9.4 0 16.3 10.5 20.9 16 25c5.5-4.1 16-8.7 16-15.6C32 4.2 27.8 0 23.6 0z"/></svg>
+        <span class="string"></span>
+    </div>
+
+    <div class="container">
+        <div class="intro-box">
+            <h1>HANA RESTU RAHAYU</h1>
+            <p>SELAMAT ATAS 17 TAHUNNYA
+            </p>
+            <button class="surprise-btn" onclick="showSurprise()">✨BUKA INI✨</button>
+        </div>
+    </div>
+
+    <!-- Pop-up Modal -->
+    <div id="surpriseModal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 SELAMAT ULANG TAHUN! 🎉</h2>
+            <p>terimalah kejutan kecil ini sebagai tanda betapa spesialnya dirimu bagiku
+            <div class="birthday-message">
+                <p>Semoga hari istimewamu penuh dengan kebahagiaan,</p>
+                <p>Tersenyumlah dengan indah, akulah orang yang selalu menantikan senyumanmu itu
+                <p style="margin-top: 20px; font-size: 1.2em;">🎁 Selamat menikmati harimu! 🎁</p>
+            </div>
+            <div class="wishes">
+                "semoga semua impianmu terwujud di tahun ini,aku akan selalu berusaha menemanumu"
+            </div>
+            <button class="close-btn" onclick="closeSurprise()">Tutup</button>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi untuk menampilkan kejutan
+        function showSurprise() {
+            const modal = document.getElementById('surpriseModal');
+            modal.classList.add('show');
+            
+            // Putar musik perayaan (opsional)
+            playSound();
+            
+            // Buat confetti
+            createConfetti();
+        }
+
+        function closeSurprise() {
+            const modal = document.getElementById('surpriseModal');
+            modal.classList.remove('show');
+        }
+
+        // Tutup modal jika klik di luar area
+        window.addEventListener('click', (event) => {
+            const modal = document.getElementById('surpriseModal');
+            if (event.target === modal) {
+                closeSurprise();
+            }
+        });
+
+        // Fungsi untuk membuat confetti
+        function createConfetti() {
+            const colors = ['red', 'yellow', 'green', 'blue', 'pink', 'orange'];
+            const confettiCount = 100;
+
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti', colors[Math.floor(Math.random() * colors.length)]);
+                
+                const x = Math.random() * window.innerWidth;
+                const y = Math.random() * window.innerHeight - window.innerHeight;
+                
+                confetti.style.left = x + 'px';
+                confetti.style.top = y + 'px';
+                confetti.style.rotation = Math.random() * 360 + 'deg';
+                
+                document.body.appendChild(confetti);
+
+                // Animasi confetti jatuh
+                const duration = 2 + Math.random() * 1;
+                confetti.animate([
+                    {
+                        transform: `translateY(0px) rotate(0deg)`,
+                        opacity: 1
+                    },
+                    {
+                        transform: `translateY(${window.innerHeight + 100}px) rotate(${Math.random() * 720}deg)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: duration * 1000,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                });
+
+                // Hapus element setelah animasi selesai
+                setTimeout(() => confetti.remove(), duration * 1000);
+            }
+        }
+
+        // Sound effect (opsional - gunakan jika ingin suara)
+        function playSound() {
+            // Membuat suara sederhana dengan Web Audio API
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Animasi confetti otomatis saat halaman dimuat
+        window.addEventListener('load', () => {
+            // Trigger small confetti on page load
+            setTimeout(() => {
+                createConfetti();
+            }, 500);
+        });
+
+        // Efek bunga yang jatuh (opsional)
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Resize canvas saat window berubah
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
